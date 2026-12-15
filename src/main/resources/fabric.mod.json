@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "bloodrush",
+  "version": "${version}",
+  "name": "Blood Rush Trainer",
+  "description": "Shows the way to the Blood Room, the next key and starred mobs in SkyBlock dungeons. Using it may break Hypixel's rules and get you banned. It does not turn itself off there.",
+  "environment": "client",
+  "mixins": ["bloodrush.mixins.json"],
+  "entrypoints": { "client": ["dev.bloodrush.client.BloodRushClient"] },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "${mc}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

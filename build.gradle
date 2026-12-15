@@ -1,0 +1,49 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+def mcVersion = project.property('mc').toString()
+def versionFile = file("versions/${mcVersion}.properties")
+if (!versionFile.exists()) throw new GradleException("Unsupported Minecraft version ${mcVersion}: use 26.2 or 26.3")
+def versionProps = new Properties()
+versionFile.withInputStream { versionProps.load(it) }
+
+version = "${mod_version}+${mcVersion}"
+group = 'dev.bloodrush'
+base { archivesName = 'blood-rush' }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${versionProps.fabric_version}"
+}
+
+// In-game test: gradlew runClientGameTest. Starts Minecraft, builds a small dungeon and takes screenshots.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'bloodrush-test'
+        enableGameTests = false
+        enableClientGameTests = true
+    }
+}
+
+// The few classes that differ between Minecraft versions.
+sourceSets.main.java.srcDir "src/mc${mcVersion}/java"
+
+tasks.withType(JavaCompile).configureEach { options.release = 25 }
+
+processResources {
+    def props = [version: project.version.toString(), mc: mcVersion]
+    inputs.properties props
+    filesMatching('fabric.mod.json') { expand props }
+}
+
+// The routing logic has no Minecraft dependency, so its checks are a plain main class.
+tasks.register('coreCheck', JavaExec) {
+    group = 'verification'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.bloodrush.core.CoreCheck'
+}
+tasks.named('test') { enabled = false } // no JUnit tests, see coreCheck
+tasks.named('check') { dependsOn 'coreCheck' }

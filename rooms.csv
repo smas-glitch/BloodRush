@@ -1,0 +1,138 @@
+type,shape,name,secrets_total,bat,chest,item,essence,crypts,princes,miniboss
+Spawn,1x1,Entrance Room,0,0,0,0,0,0,0,
+Mobs,2x2,Mines Room,10,0,7,3,0,11,,
+Mobs,1x2,Doors Room,5,1,4,0,0,7,1,
+Mobs,1x1,Locked Away Room,1,0,1,0,0,1,,
+Mobs,1x1,Beams Room,2,0,1,1,0,2,,
+Mobs,1x1,Hall Room,0,0,0,0,0,0,0,
+Mobs,1x1,Banners Room,1,0,1,0,0,1,,
+Mobs,1x1,Andesite Room,2,0,0,1,1,0,0,
+Mobs,1x1,Painting Room,2,0,0,1,1,0,0,
+Mobs,1x1,Multicolored Room,1,0,1,0,0,0,0,
+Mobs,1x1,Black Flag Room,3,0,2,1,0,1,,
+Mobs,1x1,Overgrown Chains Room,2,0,1,1,0,1,,
+Mobs,1x1,Chains Room,2,0,2,0,0,0,0,
+Mobs,1x1,Golden Oasis Room,2,0,2,0,0,1,,
+Mobs,1x2,Redstone Warrior Room,3,0,2,1,0,4,,
+Mobs,1x1,Silvers Sword Room,1,0,1,0,0,0,0,
+Mobs,1x2,Pedestal Room,5,0,3,1,1,1,,
+Mobs,1x1,Temple Room,3,1,1,1,0,0,0,
+Mobs,1x1,Big Red Flag Room,2,0,0,2,0,1,,
+Mobs,1x1,Mural Room,1,0,1,0,0,0,0,
+Mobs,1x1,Perch Room,2,0,1,1,0,1,,
+Mobs,1x1,End Room,2,0,1,0,1,1,,
+Mobs,1x1,Cage Room,1,0,1,0,0,0,0,
+Mobs,1x1,Sloth Room,1,0,0,1,0,1,,
+Mobs,1x1,Steps Room,1,1,0,0,0,1,,
+Mobs,1x1,Granite Room,2,0,0,1,1,0,0,
+Mobs,1x2,Crypt Room,5,0,4,1,0,2,,
+Mobs,1x1,Dueces Room,3,1,1,1,0,6,,
+Mobs,1x1,Red Green Room,3,0,1,2,0,2,,
+Mobs,1x1,Long Hall Room,3,0,3,0,0,3,,
+Mobs,1x1,Mirror Room,1,0,1,0,0,0,0,
+Mobs,1x1,Quad Lava Room,2,0,2,0,0,0,0,
+Mobs,1x1,Small Waterfall Room,2,1,0,0,1,5,,
+Mobs,1x1,Basement Room,1,0,0,0,1,0,0,
+Mobs,1x1,Dip Room,2,0,2,0,0,3,,
+Mobs,1x1,Water Room,2,1,1,0,0,0,0,
+Mobs,1x1,Dome Room,2,1,1,0,0,2,,
+Mobs,1x1,Scaffolding Room,2,0,1,1,0,0,0,
+Mobs,1x1,Small Stairs Room,2,0,1,1,0,1,,
+Mobs,1x1,Tomioka Room,0,0,0,0,0,0,0,
+Mobs,1x1,Mushroom Room,1,0,1,0,0,0,0,
+Mobs,1x1,Slabs Room,2,0,2,0,0,2,,
+Mobs,1x1,Duncan Room,1,0,0,1,0,0,0,yes
+Mobs,1x1,Logs Room,4,0,4,0,0,0,0,
+Mobs,1x1,Cages Room,2,0,1,1,0,0,0,
+Mobs,1x1,Admin Room,0,0,0,0,0,34,,
+Mobs,1x2,Skull Room,2,0,2,0,0,1,1,no
+Mobs,1x2,Balcony Room,4,1,2,1,0,0,0,
+Mobs,1x1,Knight Room,3,1,2,0,0,0,0,
+Mobs,1x1,Sarcophagus Room,3,1,1,0,1,1,,
+Mobs,1x1,Drop Room,2,0,2,0,0,6,,
+Mobs,1x1,Raccoon Room,4,0,4,0,0,2,,
+Mobs,1x1,Double Diamond Room,3,0,1,1,1,0,0,
+Mobs,1x1,Blue Skulls Room,1,0,0,1,0,4,,
+Mobs,1x1,Leaves Room,1,0,1,0,0,1,,
+Mobs,L,Withermancer Room,4,0,3,0,1,6,1,
+Mobs,1x1,Redstone Key Room,3,0,2,1,0,4,,
+Mobs,1x1,Prison Cell Room,1,0,1,0,0,1,,
+Mobs,1x1,Cell Room,1,0,0,1,0,0,0,
+Mobs,1x1,Arrow Trap Room,1,0,1,0,0,1,,
+Mobs,1x2,Bridges Room,6,1,2,1,2,6,,
+Mobs,1x1,Cobble Wall Pillar Room,2,0,2,0,0,1,,
+Mobs,1x1,Spikes Room,3,1,1,0,1,2,,
+Mobs,1x2,Gold Room,1,0,0,0,1,0,0,
+Mobs,L,Chambers Room,5,1,4,0,0,6,,
+Mobs,L,Lava Ravine Room,6,1,4,1,0,4,,
+Mobs,1x3,Wizard Room,4,1,2,1,0,8,,yes
+Mobs,1x1,Overgrown Room,3,0,1,1,1,0,0,
+Mobs,1x1,Jumping Skulls Room,1,0,1,0,0,0,0,
+Mobs,1x1,Lots Of Floors Room,3,0,3,0,0,1,,
+Mobs,1x2,Purple Flags Room,5,0,3,1,1,7,,
+Mobs,1x2,Archway Room,3,0,1,2,0,4,,
+Mobs,1x2,Mage Room,4,1,2,0,1,0,0,
+Mobs,1x2,Grass Ruin Room,3,0,2,0,1,4,,
+Mobs,1x2,Grand Library Room,4,0,2,1,1,2,,
+Mobs,1x4,Pit Room,5,1,3,1,0,4,,
+Mobs,2x2,Atlas Room,6,1,3,1,1,5,,
+Mobs,L,Layers Room,8,0,4,4,0,3,,
+Mobs,1x4,Waterfall Room,8,2,5,1,0,3,,
+Mobs,1x2,Pressure Plates Room,6,0,4,2,0,6,,
+Mobs,2x2,Supertall Room,6,2,3,1,0,6,2,starred
+Mobs,1x3,Gravel Room,6,1,1,2,2,2,,starred
+Mobs,2x2,Cathedral Room,8,2,3,3,0,5,0,starred
+Mobs,1x3,Red Blue Room,4,0,2,1,1,1,,starred
+Mobs,L,Spider Room,9,1,6,2,0,3,,starred
+Mobs,1x3,Deathmite Room,6,1,4,1,0,4,,starred
+Mobs,2x2,Museum Room,5,0,4,0,1,4,,starred
+Mobs,L,Market Room,5,1,3,0,1,4,,starred
+Mobs,L,Melon Room,7,1,6,0,0,4,,starred
+Mobs,1x4,Mossy Room,4,1,3,0,0,2,,starred
+Mobs,2x2,Flags Room,7,1,5,1,0,8,,starred
+Mobs,L,Well Room,7,0,3,2,2,5,,starred
+Mobs,1x4,Hallway Room,3,0,3,0,0,1,,starred
+Mobs,1x3,Diagonal Room,4,1,3,0,0,3,0,starred
+Mobs,1x3,Catwalk Room,6,0,4,1,1,5,,starred
+Mobs,L,Dino Site Room,4,1,2,1,0,4,,starred
+Mobs,2x2,Stairs Room,4,0,3,1,0,1,,starred
+Mobs,1x4,Quartz Knight Room,7,1,4,2,0,9,,starred
+Mobs,2x2,Buttons Room,5,0,5,0,0,21,,starred
+Mobs,2x2,Rails Room,9,1,4,1,3,1,,starred
+Mobs,L,Altar Room,6,1,3,1,1,3,,
+Mobs,L,Pirate Room,6,1,3,1,1,2,,
+Mobs,1x1,Criss Cross Room,1,0,1,0,0,6,,
+Mobs,1x1,Ritual Room,3,1,2,0,0,1,,
+Mobs,1x4,Pipes Room,7,1,5,1,0,9,,
+Mobs,1x3,Slime Room,5,1,1,2,1,1,0,
+Mobs,1x1,Redstone Crypt Room,3,0,2,0,0,0,0,
+Mobs,1x1,Staircase Room,3,0,1,1,1,2,,
+Mobs,1x1,Zodd Room,1,0,1,0,0,0,0,
+Rare,1x1,Carpets Room,1,0,1,0,0,4,,
+Rare,1x1,Vinny 8 Ball Room,1,0,1,0,0,10,,
+Rare,1x1,Pillars Room,1,0,1,0,0,0,0,
+Rare,1x1,Sand Dragon Room,1,0,1,0,0,1,,
+Rare,1x1,Tombstone Room,2,0,1,0,1,0,0,
+Rare,1x1,Stone Window Room,2,2,0,0,0,1,,
+Rare,1x1,Lava Pit Room,3,0,2,1,0,0,0,
+Rare,1x1,Lava Pit Room,3,1,1,1,0,1,,
+Rare,1x1,Mini Rail Track Room,3,2,1,0,0,3,,
+Rare,1x1,Trinity Room,4,2,1,1,0,0,0,
+Rare,1x1,Hanging Vines Room,1,0,1,0,0,0,0,
+Miniboss,1x1,Miniboss Room,0,0,0,0,0,0,0,starred
+Miniboss,1x1,King Midas Room,0,0,0,0,0,1,0,starred
+Miniboss,1x1,Shadow Assassin Room,0,0,0,0,0,2,0,starred
+Puzzle,1x1,Three Weirdos Room,0,0,0,0,0,0,0,no
+Puzzle,1x1,Water Board Room,0,0,0,0,0,0,0,no
+Puzzle,1x1,Ice Fill Room,0,0,0,0,0,0,0,no
+Puzzle,1x1,Creeper Beams Room,0,0,0,0,0,0,0,no
+Puzzle,1x1,Teleport Maze Room,0,0,0,0,0,0,0,no
+Puzzle,1x1,Blaze Room,1,0,1,0,0,0,0,no
+Puzzle,1x1,Quiz Room,0,0,0,0,0,0,0,no
+Puzzle,1x1,Tic Tac Toe Room,1,0,1,0,0,0,0,no
+Puzzle,1x1,Boulder Room,0,0,0,0,0,0,0,no
+Puzzle,1x1,Ice Path Room,0,0,0,0,0,0,0,no
+Trap,1x1,New Trap Room,3,1,2,0,0,1,0,no
+Trap,1x1,Old Trap Room,4,1,3,0,0,2,0,no
+Blood,1x1,Blood Room,0,0,0,0,0,0,0,
+Fairy,1x1,Fairy Room,0,0,0,0,0,0,0,no
