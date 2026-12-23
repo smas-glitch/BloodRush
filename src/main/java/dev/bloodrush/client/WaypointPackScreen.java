@@ -48,8 +48,8 @@ final class WaypointPackScreen extends Screen {
         }, this))).bounds(width / 2 - 94, y, 100, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Import"), b -> minecraft.gui.setScreen(new TextPromptScreen("Import as New Pack (empty = clipboard)", "", text -> {
             status = "§7Importing...";
-            DungeonWaypoints.importPack(text, name -> {
-                status = name == null ? "§cFailed to decode waypoints." : "§aImported waypoints as pack '" + name + "'!";
+            DungeonWaypoints.importPack(text, result -> {
+                status = result.pack() == null ? "§c" + result.error() : "§aImported waypoints as pack '" + result.pack() + "'!";
                 if (minecraft.gui.screen() == this) rebuildWidgets();
             });
         }, this))).bounds(width / 2 + 14, y, 80, 20).build()).setTooltip(Tooltip.create(Component.literal("Odin share string, JSON or an https link. Leave empty to use the clipboard.")));
@@ -105,7 +105,13 @@ final class WaypointPackScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         graphics.centeredText(font, Component.literal("§lWaypoint Pack Manager"), width / 2, top() + 4, 0xFFFFFFFF);
-        if (!status.isEmpty()) graphics.centeredText(font, Component.literal(status), width / 2, footer() + 26, 0xFFFFFFFF);
+        if (!status.isEmpty()) {
+            int y = footer() + 26;
+            for (var line : font.split(Component.literal(status), Math.min(WIDTH, width - 20))) {
+                graphics.centeredText(font, line, width / 2, y, 0xFFFFFFFF);
+                y += 10;
+            }
+        }
     }
 
     @Override

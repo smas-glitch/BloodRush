@@ -209,9 +209,9 @@ public final class BloodRushClient implements ClientModInitializer {
     }
 
     private static int importWaypoints(CommandContext<FabricClientCommandSource> context, String data) {
-        DungeonWaypoints.importPack(data, name -> DungeonWaypoints.message(name == null
-            ? "§cFailed to decode waypoints from clipboard. §fIs the data valid?"
-            : "Imported waypoints as new pack '" + name + "'!" + (Settings.WAYPOINTS.on() ? "" : " §7(Make sure to turn on Dungeon waypoints)")));
+        DungeonWaypoints.importPack(data, result -> DungeonWaypoints.message(result.pack() == null
+            ? "§cImport failed. §f" + result.error()
+            : "Imported waypoints as new pack '" + result.pack() + "'!" + (Settings.WAYPOINTS.on() ? "" : " §7(Make sure to turn on Dungeon waypoints)")));
         return 1;
     }
 

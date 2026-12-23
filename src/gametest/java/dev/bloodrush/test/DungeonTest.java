@@ -165,6 +165,7 @@ public class DungeonTest implements FabricClientGameTest {
                 throw new AssertionError("pack screen did not open");
             }
             context.runOnClient(mc -> mc.gui.setScreen(null));
+            importChecks(context);
             server.runCommand("tp @a " + x8 + " 69 " + z8 + " 0 10");
             context.waitTicks(10);
 
@@ -180,6 +181,58 @@ public class DungeonTest implements FabricClientGameTest {
     }
 
     private static Path lastPicture;
+
+    /**
+     * A shared pack as big as the ones people pass around (140 rooms, about 2400 waypoints, over 30,000 characters)
+     * imports from the clipboard; the same string cut short the way the chat box cuts it does not.
+     */
+    private static void importChecks(ClientGameTestContext context) {
+        java.util.Map<String, java.util.List<dev.bloodrush.client.Waypoint>> pack = new java.util.LinkedHashMap<>();
+        java.util.Random random = new java.util.Random(7);
+        for (int room = 0; room < 140; room++) {
+            java.util.List<dev.bloodrush.client.Waypoint> list = new java.util.ArrayList<>();
+            for (int i = 0; i < 17; i++) {
+                list.add(new dev.bloodrush.client.Waypoint(random.nextInt(60) - 30, 60 + random.nextInt(40), random.nextInt(60) - 30,
+                    0xFF000000 | random.nextInt(0xFFFFFF), random.nextBoolean(), random.nextBoolean(), new double[]{0, 0, 0, 1, 1, 1},
+                    random.nextBoolean() ? "w" + i : null, dev.bloodrush.client.Waypoint.Type.values()[random.nextInt(4)]));
+            }
+            pack.put("Room " + room, list);
+        }
+        String shared;
+        try {
+            shared = dev.bloodrush.client.WaypointCodec.encode(pack);
+        } catch (IOException e) {
+            throw new AssertionError(e);
+        }
+        if (shared.length() < 30_000) throw new AssertionError("test pack too small: " + shared.length());
+        Path imported = FabricLoader.getInstance().getConfigDir().resolve("bloodrush/dungeon-waypoints/Imported.json");
+        Path second = FabricLoader.getInstance().getConfigDir().resolve("bloodrush/dungeon-waypoints/Imported 2.json");
+        try {
+            Files.deleteIfExists(imported);
+            Files.deleteIfExists(second);
+        } catch (IOException e) {
+            throw new AssertionError(e);
+        }
+        String saved = context.computeOnClient(mc -> mc.keyboardHandler.getClipboard()); // put back afterwards
+        try {
+            context.runOnClient(mc -> mc.keyboardHandler.setClipboard(shared));
+            command(context, "dwp import");
+            context.waitTicks(20);
+            var back = dev.bloodrush.client.WaypointCodec.fromJson(Files.readString(imported));
+            int count = back.values().stream().mapToInt(java.util.List::size).sum();
+            if (back.size() != 140 || count != 140 * 17) throw new AssertionError("imported " + back.size() + " rooms, " + count + " waypoints");
+            System.out.println("BLOODRUSH   clipboard import: " + shared.length() + " characters, " + count + " waypoints");
+
+            command(context, "dwp import " + shared.substring(0, 244)); // what is left after the chat box cuts it
+            context.waitTicks(20);
+            if (Files.exists(second)) throw new AssertionError("a cut-off string was imported");
+        } catch (IOException e) {
+            throw new AssertionError(e);
+        } finally {
+            context.runOnClient(mc -> mc.keyboardHandler.setClipboard(saved));
+        }
+        context.takeScreenshot("3g-import-messages");
+    }
 
     private static void command(ClientGameTestContext context, String command) {
         context.runOnClient(mc -> {

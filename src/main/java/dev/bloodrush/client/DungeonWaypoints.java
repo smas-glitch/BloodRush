@@ -173,26 +173,45 @@ public final class DungeonWaypoints {
         return text.trim();
     }
 
+    /** What an import did: the new pack's name, or why it failed. */
+    record ImportResult(String pack, String error) {}
+
     /**
-     * Imports as a new pack named Imported, Imported 2, ... A link is fetched off the game thread.
-     * {@code done} runs on the game thread with the pack's name, or null if the text could not be read.
+     * Imports as a new pack named Imported, Imported 2, ... Empty input means the clipboard. A link is fetched off
+     * the game thread. {@code done} runs on the game thread.
      */
-    static void importPack(String input, java.util.function.Consumer<String> done) {
+    static void importPack(String input, java.util.function.Consumer<ImportResult> done) {
         Minecraft mc = Minecraft.getInstance();
-        String clipboard = mc.keyboardHandler.getClipboard();
-        java.util.concurrent.CompletableFuture.supplyAsync(() -> importText(input == null || input.isBlank() ? clipboard : input))
+        boolean fromClipboard = input == null || input.isBlank();
+        String source = fromClipboard ? mc.keyboardHandler.getClipboard() : input.trim();
+        java.util.concurrent.CompletableFuture.supplyAsync(() -> importText(source))
             .thenAccept(text -> mc.execute(() -> {
                 Map<String, List<Waypoint>> pack = text == null ? null : WaypointCodec.decode(text);
                 if (pack == null) {
-                    done.accept(null);
+                    done.accept(new ImportResult(null, importError(source, text, fromClipboard)));
                     return;
                 }
                 String name = "Imported";
                 for (int i = 2; loaded.containsKey(name); i++) name = "Imported " + i;
                 WaypointPacks.save(name, pack);
                 reloadPacks();
-                done.accept(name);
+                done.accept(new ImportResult(name, null));
             }));
+    }
+
+    /** Says why text could not be imported, so a string cut short by the chat box is not blamed on the clipboard. */
+    private static String importError(String source, String text, boolean fromClipboard) {
+        if (text == null) return "Could not download " + source;
+        if (fromClipboard && text.isEmpty()) return "Your clipboard is empty. Copy the waypoint string first.";
+        // Odin strings are gzip in Base64 and start with H4sI. One that does not decode was cut off on the way.
+        boolean odinString = text.startsWith("H4sI");
+        if (!fromClipboard && odinString) {
+            return "Only " + text.length() + " characters of the string arrived: the chat box cuts long text. "
+                + "Copy the string, then type /dwp import with nothing after it to read it from the clipboard.";
+        }
+        String where = fromClipboard ? "The clipboard (" + text.length() + " characters)" : "That text";
+        if (odinString) return where + " looks like an Odin string but is incomplete or damaged. Copy all of it again.";
+        return where + " is not an Odin waypoint string, waypoint JSON or an https link.";
     }
 
     /** The share string of the pack being edited. */

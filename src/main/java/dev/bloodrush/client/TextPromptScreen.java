@@ -31,7 +31,7 @@ final class TextPromptScreen extends Screen {
     @Override
     protected void init() {
         box = new EditBox(font, width / 2 - 150, height / 2 - 10, 300, 20, title);
-        box.setMaxLength(32767);
+        box.setMaxLength(Integer.MAX_VALUE); // shared waypoint strings can be hundreds of kilobytes
         box.setValue(initial);
         addRenderableWidget(box);
         setInitialFocus(box);
