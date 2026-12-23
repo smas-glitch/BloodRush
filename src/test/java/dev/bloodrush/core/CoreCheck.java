@@ -103,6 +103,8 @@ public final class CoreCheck {
         keyChecks();
         pathChecks();
         gateChecks();
+        roomChecks();
+        waypointFormatChecks();
 
         List<Line.Point> corner = Line.fromNodes(List.of(node(0, 0, 0), node(4, 0, 0), node(4, 0, 4)), 0);
         List<Line.Point> smooth = Line.smooth(corner);
@@ -244,6 +246,74 @@ public final class CoreCheck {
         check("blocks Hypixel behind another address", !ServerGate.isAllowed("1.2.3.4", "Hypixel BungeeCord"));
         check("allows others", ServerGate.isAllowed("play.practice.example", "Paper") && ServerGate.isAllowed(null, null)
             && ServerGate.isAllowed("nothypixel.net", null));
+    }
+
+    private static void roomChecks() {
+        // The values Odin gives for these turns: rotateToNorth and rotateAroundNorth.
+        check("east turns like Odin", java.util.Arrays.equals(RoomRotation.EAST.toNorth(3, 5), new double[]{-5, 3})
+            && java.util.Arrays.equals(RoomRotation.EAST.aroundNorth(3, 5), new double[]{5, -3}));
+        check("west turns like Odin", java.util.Arrays.equals(RoomRotation.WEST.toNorth(3, 5), new double[]{5, -3})
+            && java.util.Arrays.equals(RoomRotation.WEST.aroundNorth(3, 5), new double[]{-5, 3}));
+        check("north and south turn like Odin", java.util.Arrays.equals(RoomRotation.NORTH.toNorth(3, 5), new double[]{-3, -5})
+            && java.util.Arrays.equals(RoomRotation.SOUTH.aroundNorth(3, 5), new double[]{3, 5}));
+
+        boolean roundTrip = true;
+        for (RoomRotation rot : RoomRotation.values()) {
+            DungeonRoom room = new DungeonRoom("Test", "NORMAL", DungeonRoom.Shape.ONE_BY_ONE);
+            int cell = 14, cx = DungeonGrid.centerX(cell), cz = DungeonGrid.centerZ(cell);
+            room.addCell(cell, 80, (x, y, z) -> x == cx + rot.dx && z == cz + rot.dz && y == 80);
+            roundTrip &= room.placed() && room.rotation() == rot && room.clayX() == cx + rot.dx && room.clayZ() == cz + rot.dz;
+            int[] rel = room.relative(cx + 4, 70, cz - 7);
+            int[] back = room.real(rel[0], rel[1], rel[2]);
+            roundTrip &= back[0] == cx + 4 && back[1] == 70 && back[2] == cz - 7;
+            double[] slab = {0, 0, 0, 1, 0.5, 0.25};
+            double[] boxBack = room.realBox(room.relativeBox(slab));
+            for (int i = 0; i < 6; i++) roundTrip &= Math.abs(boxBack[i] - slab[i]) < 1e-9;
+        }
+        check("1x1 rooms find their blue corner, and waypoints go back where they were placed", roundTrip);
+
+        DungeonRoom noClay = new DungeonRoom("Test", "NORMAL", DungeonRoom.Shape.ONE_BY_ONE);
+        noClay.addCell(0, 80, (x, y, z) -> false);
+        check("a 1x1 room waits for its corner", !noClay.placed());
+
+        DungeonRoom wide = new DungeonRoom("Wide", "NORMAL", DungeonRoom.Shape.ONE_BY_TWO);
+        wide.addCell(7, 90, (x, y, z) -> false);
+        check("a 1x2 room waits for its second cell", !wide.placed());
+        wide.addCell(8, 90, (x, y, z) -> false);
+        check("a 1x2 room along x faces south, corner like Odin", wide.placed() && wide.rotation() == RoomRotation.SOUTH
+            && wide.clayX() == DungeonGrid.centerX(7) - 15 && wide.clayZ() == DungeonGrid.centerZ(7) - 15);
+        DungeonRoom tall = new DungeonRoom("Tall", "NORMAL", DungeonRoom.Shape.ONE_BY_TWO);
+        tall.addCell(7, 90, (x, y, z) -> false);
+        tall.addCell(13, 90, (x, y, z) -> false);
+        check("a 1x2 room along z faces west, corner like Odin", tall.rotation() == RoomRotation.WEST
+            && tall.clayX() == DungeonGrid.centerX(7) + 15 && tall.clayZ() == DungeonGrid.centerZ(7) - 15);
+        DungeonRoom l = new DungeonRoom("L", "NORMAL", DungeonRoom.Shape.L);
+        for (int cell : new int[]{7, 8, 14}) l.addCell(cell, 90, (x, y, z) -> false);
+        check("an L room is placed", l.placed() && l.tileCount() == 3);
+        check("room shapes from Odin's list", DungeonRoom.Shape.parse("2x2") == DungeonRoom.Shape.TWO_BY_TWO && DungeonRoom.Shape.parse("L") == DungeonRoom.Shape.L);
+    }
+
+    private static void waypointFormatChecks() {
+        // A pack as Odin writes it.
+        String odin = "{\"Gold\":[{\"blockPos\":{\"x\":-3,\"y\":70,\"z\":12},\"color\":\"#5555FFFF\",\"filled\":false,\"depth\":false,"
+            + "\"aabb\":{\"minX\":0.0,\"minY\":0.0,\"minZ\":0.0,\"maxX\":1.0,\"maxY\":1.0,\"maxZ\":1.0},\"title\":\"chest\",\"type\":\"SECRET\"}],"
+            + "\"Old\":[{\"x\":1,\"y\":2,\"z\":3,\"color\":\"#FF5555FF\",\"filled\":true,\"depth\":true,\"aabb\":{\"field_1323\":0.0,\"field_1322\":0.0,"
+            + "\"field_1321\":0.0,\"field_1320\":1.0,\"field_1325\":1.0,\"field_1324\":1.0},\"secret\":true}]}";
+        var pack = dev.bloodrush.client.WaypointCodec.decode(odin);
+        dev.bloodrush.client.Waypoint w = pack == null ? null : pack.get("Gold").get(0);
+        check("reads Odin packs", w != null && w.x == -3 && w.y == 70 && w.z == 12 && w.color == 0xFF5555FF && "chest".equals(w.title)
+            && w.type == dev.bloodrush.client.Waypoint.Type.SECRET && w.box[3] == 1.0);
+        dev.bloodrush.client.Waypoint old = pack == null ? null : pack.get("Old").get(0);
+        check("reads old Odin packs", old != null && old.z == 3 && old.filled && old.isSecret() && old.box[4] == 1.0);
+        try {
+            String shared = dev.bloodrush.client.WaypointCodec.encode(pack);
+            var again = dev.bloodrush.client.WaypointCodec.decode(shared);
+            check("share strings round trip", again != null && again.get("Gold").get(0).color == 0xFF5555FF
+                && "#5555FFFF".equals("#" + dev.bloodrush.client.Waypoint.hex(again.get("Gold").get(0).color)));
+        } catch (java.io.IOException e) {
+            check("share strings round trip", false);
+        }
+        check("rejects junk", dev.bloodrush.client.WaypointCodec.decode("not a pack") == null);
     }
 
     private static PathFinder finder(FakeWorld w) {

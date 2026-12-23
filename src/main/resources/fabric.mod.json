@@ -3,7 +3,7 @@
   "id": "bloodrush",
   "version": "${version}",
   "name": "Blood Rush Trainer",
-  "description": "Shows the way to the Blood Room, the next key and starred mobs in SkyBlock dungeons. Using it may break Hypixel's rules and get you banned. It does not turn itself off there.",
+  "description": "Shows the way to the Blood Room, the next key, starred mobs, locked doors and dungeon waypoints in SkyBlock dungeons. Waypoints and door highlight are ported from Odin (BSD 3-Clause, see LICENSE-Odin.txt). Using it may break Hypixel's rules and get you banned. It does not turn itself off there.",
   "environment": "client",
   "mixins": ["bloodrush.mixins.json"],
   "entrypoints": { "client": ["dev.bloodrush.client.BloodRushClient"] },

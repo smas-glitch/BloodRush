@@ -2,7 +2,13 @@ package dev.bloodrush.test;
 
 import dev.bloodrush.client.BloodRushClient;
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.bloodrush.client.RoomScanner;
 import dev.bloodrush.core.DungeonGrid;
+import java.nio.file.Files;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.world.level.chunk.LevelChunk;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -19,6 +25,14 @@ public class DungeonTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         context.runOnClient(mc -> mc.options.renderDistance().set(12));
+        // Start without waypoints left from an earlier run.
+        try {
+            Path config = FabricLoader.getInstance().getConfigDir();
+            Files.deleteIfExists(config.resolve("bloodrush-waypoints.json"));
+            Files.deleteIfExists(config.resolve("bloodrush/dungeon-waypoints/default.json"));
+        } catch (IOException e) {
+            throw new AssertionError(e);
+        }
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             server = game.getServer();
             server.runCommand("gamemode creative @a");
@@ -36,6 +50,17 @@ public class DungeonTest implements FabricClientGameTest {
             // Wall with one opening in the 1x2 room.
             int x2 = DungeonGrid.centerX(2), z2 = DungeonGrid.centerZ(2);
             fill(x2 - 14, 69, z2 + 5, x2 + 10, 76, z2 + 5, "blue_concrete");
+            // Cell 8 is a room from Odin's list: a block of its own in the middle column, and blue terracotta in the
+            // roof corner that says it faces east.
+            int x8 = DungeonGrid.centerX(8), z8 = DungeonGrid.centerZ(8);
+            fill(x8, 88, z8, x8, 88, z8, "sponge");
+            fill(x8 - 15, 90, z8 + 15, x8 - 15, 90, z8 + 15, "blue_terracotta");
+            context.waitTicks(20);
+            context.runOnClient(mc -> {
+                LevelChunk chunk = mc.level.getChunkAt(new net.minecraft.core.BlockPos(x8, 70, z8));
+                RoomScanner.addTestRoom(RoomScanner.core(chunk, x8, z8)[0], "Test Room", "1x1");
+            });
+            command(context, "bloodrush rescan");
 
             server.runCommand("tp @a -184.5 69 -184.5 -90 15");
             context.waitTicks(60);
@@ -65,13 +90,14 @@ public class DungeonTest implements FabricClientGameTest {
             server.runCommand("summon armor_stand " + (x2 - 8) + " 69 " + (z2 - 2) + " {NoGravity:1b,Tags:[\"key\"],CustomName:\"Wither Key\"}");
             context.waitTicks(40);
             show(context, "2d-key", "key path to KEY (1 seen)", "0 outlined");
-            server.runCommand("tp @a " + (x2 - 10) + " 69 " + (z2 - 2));
+            server.runCommand("tp @a " + (x2 - 10) + " 69 " + (z2 - 2) + " 0 10");
             context.waitTicks(20);
             server.runCommand("kill @e[tag=key]");
             context.waitTicks(12);
             show(context, "2e-alert", "keys 1 wither", "");
             context.waitTicks(28);
             show(context, "2e-key-taken", "key path to nothing", "keys 1 wither");
+            check(lastPicture, "green door through the wall (the team has the key)", 0x55FF55);
             int doorZ = (z2 + DungeonGrid.centerZ(8)) / 2;
             fill(x2 - 1, 69, doorZ - 1, x2 + 1, 72, doorZ + 1, "air");
             context.waitTicks(20);
@@ -80,10 +106,71 @@ public class DungeonTest implements FabricClientGameTest {
             server.runCommand("tp @a " + DungeonGrid.centerX(8) + " 69 " + DungeonGrid.centerZ(8) + " 0 10");
             context.waitTicks(20);
             show(context, "3-before-blood", "ROUTING", "1 doors");
+            check(lastPicture, "red blood door (no blood key)", 0xFF5555);
+            show(context, "3-room", "room Test Room EAST", "0 waypoints");
+
+            // Place a waypoint on the floor with a real right click, like in Odin.
+            context.runOnClient(mc -> BloodRushClient.setWaypointEditing(true));
+            server.runCommand("tp @a " + (x8 + 0.5) + " 69 " + (z8 + 0.5) + " 0 60");
+            context.waitTicks(10);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(10);
+            context.runOnClient(mc -> BloodRushClient.setWaypointEditing(false));
+            context.waitTicks(5);
+            show(context, "3a-waypoint", "room Test Room EAST", "1 waypoints");
+            check(lastPicture, "green waypoint", 0x55FF55);
+            Path pack = FabricLoader.getInstance().getConfigDir().resolve("bloodrush/dungeon-waypoints/default.json");
+            try {
+                String saved = Files.readString(pack);
+                if (!saved.contains("\"Test Room\"") || !saved.contains("\"blockPos\"") || !saved.contains("#55FF55FF")) throw new AssertionError("pack not saved: " + saved);
+            } catch (IOException e) {
+                throw new AssertionError(e);
+            }
+
+            // A secret waypoint on a chest hides when the chest is opened or a bat dies next to it.
+            command(context, "dwp type secret");
+            command(context, "dwp color 5555FFFF");
+            server.runCommand("setblock " + (x8 + 2) + " 69 " + z8 + " chest");
+            server.runCommand("tp @a " + (x8 + 0.5) + " 69 " + (z8 + 0.5) + " -90 30");
+            context.waitTicks(10);
+            context.runOnClient(mc -> BloodRushClient.setWaypointEditing(true));
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(10);
+            context.runOnClient(mc -> {
+                BloodRushClient.setWaypointEditing(false);
+                mc.player.closeContainer();
+            });
+            context.waitTicks(5);
+            show(context, "3b-secret-opened", "room Test Room EAST", "1 waypoints"); // placing it opened the chest
+            command(context, "dwp resetsecrets");
+            context.waitTicks(5);
+            show(context, "3c-secret-back", "room Test Room EAST", "2 waypoints");
+            check(lastPicture, "blue secret waypoint", 0x5555FF);
+            server.runCommand("playsound minecraft:entity.bat.hurt master @a " + (x8 + 2) + " 70 " + z8 + " 0.1");
+            context.waitTicks(10);
+            show(context, "3d-bat", "room Test Room EAST", "1 waypoints");
+            command(context, "dwp resetsecrets");
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(10);
+            context.runOnClient(mc -> mc.player.closeContainer());
+            context.waitTicks(5);
+            show(context, "3e-chest", "room Test Room EAST", "1 waypoints");
+            command(context, "dwp type none");
+            command(context, "dwp color 55FF55FF");
+
+            command(context, "dwp");
+            context.waitTicks(5);
+            show(context, "3f-packs", "", "");
+            if (!context.computeOnClient(mc -> mc.gui.screen() != null && mc.gui.screen().getClass().getSimpleName().equals("WaypointPackScreen"))) {
+                throw new AssertionError("pack screen did not open");
+            }
+            context.runOnClient(mc -> mc.gui.setScreen(null));
+            server.runCommand("tp @a " + x8 + " 69 " + z8 + " 0 10");
+            context.waitTicks(10);
 
             server.runCommand("tp @a " + DungeonGrid.centerX(14) + " 69 " + DungeonGrid.centerZ(14));
             context.waitTicks(20);
-            show(context, "4-blood", "ARRIVED", "");
+            show(context, "4-blood", "ARRIVED", "room none");
 
             context.getInput().pressKey(InputConstants.KEY_K);
             context.waitTicks(5);
@@ -92,9 +179,23 @@ public class DungeonTest implements FabricClientGameTest {
         }
     }
 
+    private static Path lastPicture;
+
+    private static void command(ClientGameTestContext context, String command) {
+        context.runOnClient(mc -> {
+            try {
+                ClientCommands.getActiveDispatcher().execute(command, (FabricClientCommandSource) mc.getConnection().getSuggestionsProvider());
+            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                throw new AssertionError(command + ": " + e.getMessage());
+            }
+        });
+        context.waitTicks(2);
+    }
+
     private static void show(ClientGameTestContext context, String name, String state, String route) {
         String status = context.computeOnClient(mc -> BloodRushClient.status());
         Path picture = context.takeScreenshot(name);
+        lastPicture = picture;
         System.out.println("BLOODRUSH " + name + ": " + status + " -> " + picture);
         if (name.startsWith("2b") || name.startsWith("2c")) {
             check(picture, "mob outlines", 0xFFFFFF);

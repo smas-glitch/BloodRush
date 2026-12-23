@@ -16,7 +16,7 @@ final class SettingsScreen extends Screen {
     }
 
     private int top() {
-        int rows = (Settings.values().length + 1) / 2 + 1;
+        int rows = (Settings.values().length + 1) / 2 + 2;
         return Math.max(24, (height - rows * (HEIGHT + GAP)) / 2);
     }
 
@@ -30,8 +30,11 @@ final class SettingsScreen extends Screen {
                 .create(x, y, WIDTH, HEIGHT, Component.literal(setting.label), (button, on) -> setting.set(on)));
             i++;
         }
+        int bottom = top() + (i + 1) / 2 * (HEIGHT + GAP) + GAP;
+        addRenderableWidget(Button.builder(Component.literal("Waypoint packs..."), button -> minecraft.gui.setScreen(new WaypointPackScreen(this)))
+            .bounds(width / 2 - WIDTH - GAP / 2, bottom, WIDTH, HEIGHT).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-            .bounds(width / 2 - WIDTH / 2, top() + (i + 1) / 2 * (HEIGHT + GAP) + GAP, WIDTH, HEIGHT).build());
+            .bounds(width / 2 + GAP / 2, bottom, WIDTH, HEIGHT).build());
     }
 
     @Override

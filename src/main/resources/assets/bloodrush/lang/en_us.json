@@ -1,4 +1,6 @@
 {
   "key.category.bloodrush.main": "Blood Rush Trainer",
-  "key.bloodrush.settings": "Open settings"
+  "key.bloodrush.settings": "Open settings",
+  "key.bloodrush.waypoint_edits": "Toggle waypoint editing",
+  "key.bloodrush.waypoint_cycle": "Cycle waypoint type"
 }
